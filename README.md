@@ -1,0 +1,73 @@
+# Panorama Stitching
+
+## Project overview
+
+We are developing a Python application that combines multiple overlapping images into a panorama using OpenCV. This is our group project for the Technika Obrazowa course at Warsaw University of Technology.
+
+The repository currently contains the initial project structure; application logic and tests are not yet implemented.
+
+## Technology stack
+
+- Python 3.13
+- OpenCV (`opencv-python`) for image processing and stitching
+- NumPy (`numpy`) for numerical operations
+- scikit-image for image quality metrics
+- Matplotlib (`matplotlib`) for visualization
+- pytest for testing
+
+## Dataset
+
+We will use the Adobe Panoramas Dataset. Store downloaded images in `data/`; dataset files are excluded from version control.
+
+## Quality evaluation
+
+We will evaluate panorama quality using Peak Signal-to-Noise Ratio (PSNR) and Structural Similarity Index (SSIM). Comparisons require appropriately aligned reference images of the same scene, cropped to the shared valid region and matched in dimensions, color representation and intensity range. Both metrics must use the correct data range.
+
+## Installation
+
+Install Git and Python 3.13, then clone the repository:
+
+```bash
+git clone https://github.com/dev-karalina/panorama-stitching.git
+cd panorama-stitching
+```
+
+Create and activate a virtual environment on Windows (PowerShell):
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Or on Linux/macOS (bash or zsh):
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies in the activated environment:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Project structure
+
+```text
+panorama-stitching/
+├── data/                 # Local dataset storage (currently empty)
+├── results/              # Generated outputs; contains .gitkeep
+├── src/                  # Application, stitching and evaluation placeholders
+├── tests/                # Stitching and evaluation test placeholders
+├── .gitignore            # Files excluded from version control
+├── README.md             # Project documentation
+└── requirements.txt      # Python dependencies
+```
+
+Create `data/` locally after cloning; Git does not track empty directories. Dataset files and generated results are ignored, with exceptions for `data/README.md` and `results/.gitkeep`.
+
+## Project milestones
+
+- December 13, 2026 – initial implementation and preliminary testing.
+- January 29, 2027 – final implementation, testing, evaluation and documentation.
