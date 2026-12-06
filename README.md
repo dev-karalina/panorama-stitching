@@ -4,7 +4,7 @@
 
 We are developing a Python application that combines multiple overlapping images into a panorama using OpenCV. This is our group project for the Technika Obrazowa course at Warsaw University of Technology.
 
-The repository currently contains the initial project structure; application logic and tests are not yet implemented.
+The application layer supports command-line input, image validation, output saving and optional visualization. The stitching module is still empty, so generating real panoramas depends on Member 1's implementation. Application tests use mocked stitching results.
 
 ## Technology stack
 
@@ -52,14 +52,47 @@ Install dependencies in the activated environment:
 python -m pip install -r requirements.txt
 ```
 
+## Running the application
+
+Run commands from the repository root with the virtual environment activated:
+
+```bash
+python -m src.app --images image1.jpg image2.jpg image3.jpg --output results/panorama.jpg
+python -m src.app --input-dir data/example --output results/panorama.png --show
+python -m src.app --help
+```
+
+- `--images PATH [PATH ...]`: at least two images, in the supplied order.
+- `--input-dir DIR`: load JPEG/PNG files directly inside a directory, sorted by filename without regard to case, with case-sensitive tie-breaking. Other extensions and nested directories are not loaded.
+- `--output PATH`: required JPEG/PNG destination. Missing parent directories are created; existing files and input images are never overwritten.
+- `--show`: display the saved panorama with Matplotlib. Normal execution does not open a window or require a graphical environment.
+
+Choose exactly one of `--images` and `--input-dir`. Supported extensions are `.jpg`, `.jpeg` and `.png`, regardless of case. Relative and absolute paths are accepted; quote paths containing spaces. Images are decoded as 8-bit BGR without resizing. Unreadable or corrupted selected images cause an error rather than being skipped.
+
+Successful execution prints the output path and returns exit code `0`. Argument errors return `2`; input, stitching, saving and display failures return `1`. If display fails, the saved panorama remains available. PNG output preserves pixel values; JPEG uses OpenCV's default lossy encoding.
+
+### Stitching integration
+
+The application expects `src.stitching.stitch_images(images)` to accept a list of full-resolution `uint8` BGR NumPy arrays and return `(status, panorama)`. Status must be an integer OpenCV stitching status (`cv2.Stitcher_OK` on success). A successful panorama must be a non-empty `uint8` array with shape `(height, width, 3)` in BGR order. OpenCV exceptions and unsuccessful statuses are reported as application errors.
+
+This contract is defined by the application adapter; the stitching function is not yet implemented. Real end-to-end stitching has not been verified.
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+Application tests generate small images in temporary directories and mock the stitching interface. They require neither the dataset nor a graphical environment, and do not evaluate stitching quality or PSNR/SSIM.
+
 ## Project structure
 
 ```text
 panorama-stitching/
 ├── data/                 # Local dataset storage (currently empty)
 ├── results/              # Generated outputs; contains .gitkeep
-├── src/                  # Application, stitching and evaluation placeholders
-├── tests/                # Stitching and evaluation test placeholders
+├── src/                  # Application modules; stitching/evaluation placeholders
+├── tests/                # Application tests; stitching/evaluation test placeholders
 ├── .gitignore            # Files excluded from version control
 ├── README.md             # Project documentation
 └── requirements.txt      # Python dependencies
