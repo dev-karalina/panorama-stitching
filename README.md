@@ -75,7 +75,7 @@ Successful execution prints the output path and returns exit code `0`. Argument 
 
 The application expects `src.stitching.stitch_images(images)` to accept a list of full-resolution `uint8` BGR NumPy arrays and return `(status, panorama)`. Status must be an integer OpenCV stitching status (`cv2.Stitcher_OK` on success). A successful panorama must be a non-empty `uint8` array with shape `(height, width, 3)` in BGR order. OpenCV exceptions and unsuccessful statuses are reported as application errors.
 
-This contract is defined by the application adapter; the stitching function is not yet implemented. Real end-to-end stitching has not been verified.
+Real end-to-end stitching remains unverified until this function is implemented.
 
 ## Tests
 

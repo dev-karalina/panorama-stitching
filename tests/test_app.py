@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -33,8 +34,9 @@ def panorama() -> Image:
 @pytest.fixture
 def image_paths(tmp_path: Path, panorama: Image) -> list[Path]:
     paths = [tmp_path / "b image.PNG", tmp_path / "a image.jpg"]
-    for path in paths:
-        success, encoded = cv2.imencode(path.suffix, panorama)
+    for index, path in enumerate(paths):
+        image = panorama if index == 0 else np.full_like(panorama, 50)
+        success, encoded = cv2.imencode(path.suffix, image)
         assert success
         path.write_bytes(encoded.tobytes())
     return paths
@@ -343,7 +345,8 @@ def test_cli_success(
     decoded = cv2.imdecode(np.frombuffer(output.read_bytes(), np.uint8), 1)
     np.testing.assert_array_equal(decoded, panorama)
     loaded = stitch_mock.call_args.args[0]
-    np.testing.assert_array_equal(loaded[0], load_images(image_paths)[0])
+    for actual, expected in zip(loaded, load_images(image_paths), strict=True):
+        np.testing.assert_array_equal(actual, expected)
 
 
 def test_cli_directory(
@@ -542,3 +545,72 @@ def test_visualization_failure_closes_figure(
     with pytest.raises(ApplicationError, match="Cannot display"):
         show_panorama(panorama)
     assert not plt.fignum_exists(figure.number)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows path rules")
+@pytest.mark.parametrize("name", ["NUL.png", "out.png:extra.png"])
+def test_reserved_windows_output(tmp_path: Path, name: str) -> None:
+    with pytest.raises(ApplicationError, match="reserved"):
+        validate_output(tmp_path / name, [])
+
+
+@pytest.mark.parametrize("backend, show, exit_code", [
+    ("Agg", False, 0),
+    ("Agg", True, 1),
+    ("invalid_backend", True, 1),
+])
+def test_headless_process(
+    tmp_path: Path,
+    image_paths: list[Path],
+    panorama: Image,
+    backend: str,
+    show: bool,
+    exit_code: int,
+) -> None:
+    output = tmp_path / "out.png"
+    script = (
+        "import runpy; from src import stitching; "
+        "stitching.stitch_images = lambda images: (0, images[0]); "
+        "runpy.run_module('src.app', run_name='__main__')"
+    )
+    command = [
+        sys.executable, "-c", script, "--images", *map(str, image_paths),
+        "--output", str(output),
+    ]
+    if show:
+        command.append("--show")
+    result = subprocess.run(
+        command, cwd=Path(__file__).resolve().parents[1],
+        env={**os.environ, "MPLBACKEND": backend},
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == exit_code
+    assert "Traceback" not in result.stderr
+    assert str(output) in result.stdout
+    decoded = cv2.imdecode(np.frombuffer(output.read_bytes(), np.uint8), 1)
+    np.testing.assert_array_equal(decoded, panorama)
+    if show:
+        assert "Error:" in result.stderr
+    else:
+        assert not result.stderr
+
+
+def test_tk_display_failure(
+    monkeypatch: pytest.MonkeyPatch,
+    plotting: None,
+    panorama: Image,
+) -> None:
+    tkinter = pytest.importorskip("tkinter")
+    from matplotlib import pyplot as plt
+    from matplotlib.backends.registry import backend_registry
+    from src.visualization import show_panorama
+
+    monkeypatch.setattr(
+        backend_registry, "resolve_backend",
+        Mock(return_value=("tkagg", "tk")),
+    )
+    monkeypatch.setattr(
+        plt, "subplots", Mock(side_effect=tkinter.TclError("no display"))
+    )
+    with pytest.raises(ApplicationError, match="Cannot display"):
+        show_panorama(panorama)

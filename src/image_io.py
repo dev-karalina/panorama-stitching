@@ -1,3 +1,4 @@
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -82,6 +83,10 @@ def validate_output(output: Path, inputs: Sequence[Path]) -> None:
     if output.suffix.lower() not in SUPPORTED_EXTENSIONS:
         raise ApplicationError(
             "Output must use a .jpg, .jpeg or .png extension."
+        )
+    if os.name == "nt" and os.path.isreserved(output):
+        raise ApplicationError(
+            f"Output path contains a reserved name: {output}"
         )
     try:
         for path in inputs:

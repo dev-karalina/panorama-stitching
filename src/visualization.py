@@ -5,6 +5,9 @@ from .image_io import Image
 
 
 def show_panorama(panorama: Image) -> None:
+    display_errors: tuple[type[Exception], ...] = (
+        ImportError, RuntimeError, OSError, ValueError, cv2.error,
+    )
     try:
         import matplotlib
         from matplotlib import pyplot as plt
@@ -17,6 +20,10 @@ def show_panorama(panorama: Image) -> None:
             raise ApplicationError(
                 "Visualization requires a graphical environment."
             )
+        if interactive == "tk":
+            from tkinter import TclError
+
+            display_errors += (TclError,)
         figure = None
         try:
             figure, axes = plt.subplots(figsize=(12, 6))
@@ -29,5 +36,5 @@ def show_panorama(panorama: Image) -> None:
         finally:
             if figure is not None:
                 plt.close(figure)
-    except (ImportError, RuntimeError, OSError, cv2.error) as exc:
+    except display_errors as exc:
         raise ApplicationError(f"Cannot display panorama: {exc}") from exc
