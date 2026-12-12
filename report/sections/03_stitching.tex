@@ -1,5 +1,37 @@
 \section{Algorytm łączenia obrazów w panoramę}\label{sec:stitching}
+
 \subsection{Wybór metody i przegląd literatury}
+W ramach analizy dostępnych rozwiązań w bibliotece OpenCV porównano dwa podejścia do składania panoram:
+\begin{enumerate}
+    \item \textbf{Potok niskopoziomowy oparty na płaskiej homografii} \cite{vyas_stitching} -- ręczna detekcja punktów kluczowych (SIFT/ORB), dopasowanie deskryptorów z filtracją testem stosunku Lowe'a, estymacja macierzy homografii $3 \times 3$ metodą RANSAC (\texttt{cv2.findHomography}) oraz rzutowanie perspektywiczne (\texttt{cv2.warpPerspective}) na wspólną płaszczyznę.
+    \item \textbf{Wielokadrowy potok klasy \texttt{cv2.Stitcher}} \cite{opencv_stitching, pyimagesearch_stitching}, implementujący algorytm Browna i Lowe'a \cite{brown2007automatic} -- automatyczne budowanie grafu dopasowań, estymacja parametrów wewnętrznych i zewnętrznych kamer z globalną optymalizacją (\textit{bundle adjustment}), rzutowanie sferyczne, kompensacja ekspozycji, wyznaczanie szwów oraz wielopasmowe mieszanie (\textit{multi-band blending}).
+\end{enumerate}
+
+Podejście niskopoziomowe sprawdza się wyłącznie dla par obrazów o niewielkim kącie obrotu; przy większej liczbie klatek składanie kolejnych homografii prowadzi do kumulacji błędu geometrycznego, silnego rozciągania brzegów obrazu w rzucie płaskim oraz widocznych przejść jasności na krawędziach. Z tego względu w docelowej implementacji wybrano potok \texttt{cv2.Stitcher} w trybie \texttt{cv2.Stitcher\_PANORAMA}, uzupełniony o autorski moduł przycinania czarnych marginesów wynikających z rzutowania sferycznego.
+
 \subsection{Implementacja algorytmu}
+Logikę łączenia obrazów zaimplementowano w module \texttt{src/stitching.py} bez bezpośrednich operacji wejścia/wyjścia na plikach, zgodnie z podziałem warstw aplikacji. Moduł udostępnia dwie funkcje publiczne:
+\begin{itemize}
+    \item \texttt{stitch\_images(images, *, crop\_borders=True)} -- główny punkt wejścia zgodny z kontraktem adaptera w \texttt{src/app.py}. Funkcja weryfikuje poprawność danych wejściowych za pomocą funkcji pomocniczej \texttt{\_is\_valid\_input\_image} (wymagane co najmniej dwie niepuste tablice \texttt{np.ndarray} typu \texttt{uint8} o trzech kanałach BGR), inicjalizuje obiekt \texttt{cv2.Stitcher.create(cv2.Stitcher\_PANORAMA)}, wykonuje metodę \texttt{stitch} i zwraca krotkę \texttt{(status, panorama)} z kodem statusu OpenCV rzutowanym na typ \texttt{int}.
+    \item \texttt{crop\_black\_borders(image)} -- procedura post-processingu usuwająca czarne obszary brzegowe powstałe po rzutowaniu sferycznym obrazów składowych.
+\end{itemize}
+
+Poprawność implementacji zweryfikowano zestawem 6 testów jednostkowych i integracyjnych w pliku \texttt{tests/test\_stitching.py}, obejmujących łączenie par i trójek syntetycznych obrazów o wysokiej teksturze, przycinanie czarnych ramek, obsługę niewystarczającej liczby klatek, odrzucanie niepowiązanych obrazów oraz współpracę z funkcją \texttt{app.stitch\_panorama}.
+
 \subsection{Parametry i przebieg przetwarzania}
+Przetwarzanie zestawu obrazów wejściowych w funkcji \texttt{stitch\_images} przebiega w następujących etapach:
+\begin{enumerate}
+    \item \textbf{Walidacja wejścia:} sprawdzenie liczności sekwencji ($N \ge 2$) oraz spójności wymiarów i typu macierzy wejściowych (\texttt{uint8}, przestrzeń BGR). W przypadku niespełnienia warunków zwracany jest kod \texttt{cv2.Stitcher\_ERR\_NEED\_MORE\_IMGS}.
+    \item \textbf{Ekstrakcja cech i dopasowanie par:} wyznaczenie lokalnych punktów kluczowych i deskryptorów na przeskalowanych obrazach roboczych oraz dopasowanie par klatek z odrzuceniem dopasowań odstających za pomocą algorytmu RANSAC.
+    \item \textbf{Selekcja spójnej składowej i estymacja kamer:} konstrukcja grafu sąsiedztwa obrazów i wyodrębnienie największej spójnej składowej przekraczającej domyślny próg pewności dopasowania (\texttt{panoConfidenceThresh = 1.0}). Następnie wyznaczane są ogniskowe i macierze rotacji kamer poddawane globalnej optymalizacji (\textit{bundle adjustment}).
+    \item \textbf{Rzutowanie i wyrównanie fotometryczne:} przekształcenie klatek na powierzchnię sferyczną, wyrównanie różnic ekspozycji między sąsiednimi ujęciami, estymacja linii szwów omijających lokalne niezgodności oraz wielopasmowe mieszanie (\textit{multi-band blending}) w strefach nakładania.
+    \item \textbf{Przycinanie czarnych marginesów (\texttt{crop\_black\_borders}):} konwersja panoramy do skali szarości i binaryzacja maski pikseli niezerowych (\texttt{gray > 0}). Po wyznaczeniu prostokąta ograniczającego największy kontur zewnętrzny (\texttt{cv2.findContours}, \texttt{cv2.boundingRect}) algorytm iteracyjnie przycina po jednym wierszu lub kolumnie z tej krawędzi (górnej, dolnej, lewej lub prawej), która zawiera największy odsetek pikseli zerowych. Pętla kończy działanie po całkowitym usunięciu czarnych pikseli brzegowych lub po osiągnięciu progu bezpieczeństwa zachowującego co najmniej $50\%$ powierzchni początkowego prostokąta ograniczającego.
+\end{enumerate}
+
 \subsection{Ograniczenia zastosowanej metody}
+Przeprowadzone eksperymenty wykazały następujące ograniczenia zastosowanego podejścia:
+\begin{itemize}
+    \item \textbf{Wrażliwość na błąd paralaksy:} wykonanie serii zdjęć z ręki bez obrotu wokół środka optycznego obiektywu (punktu nodalnego) powoduje przesunięcie obiektów pierwszego planu względem tła. W efekcie estymator RANSAC odrzuca znaczną część dopasowań jako punkty odstające.
+    \item \textbf{Ciche odrzucanie klatek o niskiej pewności dopasowania:} jeżeli dla części zdjęć w serii (np. przy zbyt małym zakładzie poniżej $30\%$, rozmyciu ruchem lub powtarzalnej teksturze) współczynnik pewności spadnie poniżej progu $1.0$, \texttt{cv2.Stitcher} zwraca status powodzenia (\texttt{Stitcher\_OK}), ale składa panoramę wyłącznie z podzbioru klatek tworzących główną spójną składową.
+    \item \textbf{Artefakty na krawędziach po przycięciu:} rzutowanie sferyczne nadaje panoramie kształt zbliżony do klepsydry. Dopasowanie wyniku do pełnego prostokąta w funkcji \texttt{crop\_black\_borders} wiąże się z koniecznością obcięcia fragmentów sceny przy górnej i dolnej krawędzi kadru.
+\end{itemize}
