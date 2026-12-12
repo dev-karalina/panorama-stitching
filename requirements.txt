@@ -1,5 +1,5 @@
-opencv-python
-numpy
-scikit-image
-matplotlib
-pytest
+opencv-python==5.1.0.95
+numpy==2.5.5
+scikit-image==0.26.0
+matplotlib==3.11.2
+pytest==9.2.0

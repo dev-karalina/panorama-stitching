@@ -257,6 +257,8 @@ credentials.*
 /report/**/*.bak
 /report/**/*.tex~
 /report/**/*.auxlock
+/report/**/*.bcf-SAVE-ERROR
+/report/**/*.bbl-SAVE-ERROR
 /report/**/*.swp
 /report/**/*.swo
-/report/main.pdf
+!/report/main.pdf
