@@ -1,4 +1,4 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 \input{preamble}
 
 % Metadata shared by the title page and contribution table.
@@ -13,11 +13,11 @@
 \newcommand{\reportCity}{Warszawa}
 \newcommand{\reportSupervisor}{[Imię i nazwisko prowadzącego]}
 \newcommand{\authorOne}{[Imię i nazwisko 1]}
-\newcommand{\authorTwo}{[Imię i nazwisko 2]}
+\newcommand{\authorTwo}{Karalina Breiva}
 \newcommand{\authorThree}{[Imię i nazwisko 3]}
 \newcommand{\authorFour}{[Imię i nazwisko 4]}
 \newcommand{\studentOne}{[Numer albumu 1]}
-\newcommand{\studentTwo}{[Numer albumu 2]}
+\newcommand{\studentTwo}{335904}
 \newcommand{\studentThree}{[Numer albumu 3]}
 \newcommand{\studentFour}{[Numer albumu 4]}
 \hypersetup{pdftitle={\reportTitle},pdfsubject={\reportType}}
@@ -28,14 +28,21 @@
 \setcounter{page}{2}
 \tableofcontents
 \clearpage
-\input{sections/01_introduction}
-\input{sections/02_theoretical_background}
-\input{sections/03_implementation}
+\input{sections/01_objective}
+\clearpage
+\input{sections/02_implementation}
+\clearpage
+\input{sections/03_stitching}
+\clearpage
 \input{sections/04_dataset}
+\clearpage
 \input{sections/05_evaluation}
+\clearpage
 \input{sections/06_results}
+\clearpage
 \input{sections/07_conclusions}
 \clearpage
 \input{sections/08_contributions}
+\clearpage
 \printbibliography[heading=bibintoc,title={Bibliografia}]
 \end{document}

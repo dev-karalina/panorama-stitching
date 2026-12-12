@@ -1,0 +1,152 @@
+\section{Implementacja aplikacji}\label{sec:implementation}
+\subsection{Środowisko programistyczne i wykorzystane biblioteki}
+Aplikację zaimplementowano w języku Python 3.13. Wersje wykorzystanych bibliotek
+określono w pliku \texttt{requirements.txt}. Instalację i zgodność zależności
+zweryfikowano w czystym środowisku wirtualnym. Tabela \ref{tab:dependencies}
+przedstawia wykorzystane technologie, ich wersje oraz zastosowanie.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Technologie i ich zastosowanie w projekcie.}
+\label{tab:dependencies}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Technologia & Wersja & Zastosowanie \\
+\midrule
+Python & 3.13.3 & Sterowanie aplikacją. \texttt{argparse} i \texttt{pathlib} z biblioteki standardowej. \\
+OpenCV & 5.1.0.95 & Dekodowanie i kodowanie obrazów, konwersja barw, kody statusu łączenia. \\
+NumPy & 2.5.5 & Bufory bajtowe i tablice obrazu oraz kontrola typu wyniku. \\
+Matplotlib & 3.11.2 & Opcjonalne wyświetlanie zapisanego obrazu. \\
+pytest & 9.2.0 & Testy aplikacji, parametryzacja i zastępowanie zależności. \\
+scikit-image & 0.26.0 & Obiektywna ocena jakości obrazu. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Architektura aplikacji}
+Punktem wejścia jest moduł \texttt{src.app}, który koordynuje analizę argumentów
+CLI, wczytywanie obrazów, wywołanie modułu łączenia i zapis wyniku.
+Moduł \texttt{src.image\_io} odpowiada za obsługę plików i walidację danych.
+Adapter oddziela sterowanie aplikacją od algorytmu łączenia. Przekazuje obrazy
+do modułu \texttt{src.stitching}, interpretuje status operacji i sprawdza
+strukturę panoramy przed zapisem.
+
+Opcjonalny podgląd realizuje moduł \texttt{src.visualization}, ładowany
+po zapisaniu wyniku. Wspólny typ \texttt{ApplicationError} przekazuje
+przewidywane błędy do punktu wejścia, który wyświetla komunikat i ustala kod
+zakończenia. Rysunek \ref{fig:flow} przedstawia przepływ danych i sterowania
+między komponentami.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm,
+  box/.style={draw,align=center,text width=65mm,minimum height=8mm,font=\small},
+  flow/.style={-{Stealth[length=2mm]}}
+]
+\node[box] (args) {Analiza argumentów};
+\node[box,below=of args] (paths) {Wybór ścieżek wejściowych\\i wstępna walidacja ścieżki wyjściowej};
+\node[box,below=of paths] (load) {Wczytanie i dekodowanie obrazów};
+\node[box,below=of load] (adapter) {Adapter łączenia\\Kontrola statusu i obrazu wynikowego};
+\node[box,text width=37mm,right=30mm of adapter] (stitch) {Algorytm łączenia\\obrazów};
+\node[box,below=of adapter] (save) {Ponowna walidacja i zapis panoramy};
+\node[box,below=of save] (message) {Komunikat o zapisie};
+\node[box,below=of message] (show) {Wizualizacja tylko dla \texttt{--show}};
+\node[box,below=of show] (end) {Zakończenie: kod 0 przy powodzeniu};
+\draw[flow] (args)--(paths);
+\draw[flow] (paths)--(load);
+\draw[flow] (load)--(adapter);
+\draw[flow] ([yshift=2mm]adapter.east)--node[above,font=\scriptsize]{obrazy} ([yshift=2mm]stitch.west);
+\draw[flow] ([yshift=-2mm]stitch.west)--node[below,align=center,font=\scriptsize]{status i panorama} ([yshift=-2mm]adapter.east);
+\draw[flow] (adapter)--(save);
+\draw[flow] (save)--(message);
+\draw[flow] (message)--(show);
+\draw[flow] (show)--(end);
+\end{tikzpicture}
+\caption{Przepływ sterowania w aplikacji i wymiana danych z modułem łączenia. Zapis następuje po potwierdzeniu powodzenia operacji i walidacji wyniku. Obsługę błędów opisano w sekcji \ref{sec:errors}.}
+\label{fig:flow}
+\end{figure}
+\FloatBarrier
+
+\subsection{Interfejs użytkownika}
+Interfejs wiersza poleceń oparto na \texttt{argparse}, który sprawdza składnię
+argumentów i generuje pomoc \cite{python-argparse}. Należy wskazać dokładnie jedno
+źródło obrazów oraz ścieżkę nowego pliku wyjściowego. Tabela \ref{tab:cli}
+zestawia dostępne opcje. Ścieżki mogą być względne lub bezwzględne.
+Bez opcji wyświetlania aplikacja wykonuje operacje plikowe bez otwierania okna.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Argumenty interfejsu wiersza poleceń.}\label{tab:cli}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Opcja & Znaczenie \\
+\midrule
+\texttt{--images} & Jawna lista ścieżek w kolejności przetwarzania. Wymagane są co najmniej dwa obrazy. \\
+\texttt{--input-dir} & Katalog obrazów przeglądany bez podkatalogów. Alternatywa dla listy ścieżek. \\
+\texttt{--output} & Wymagana ścieżka zapisu obrazu JPEG lub PNG. \\
+\texttt{--show} & Wyświetlenie obrazu po pomyślnym zapisie. \\
+\texttt{-h}, \texttt{--help} & Wyświetlenie instrukcji korzystania z aplikacji. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Wczytywanie i walidacja obrazów}
+Obsługiwane rozszerzenia to \texttt{.jpg}, \texttt{.jpeg} i \texttt{.png},
+bez rozróżniania wielkości liter. Obrazy z jawnej listy zachowują kolejność
+podaną przez użytkownika, a obrazy z katalogu są porządkowane według nazw plików.
+Wymagane są co najmniej dwa obrazy. Obsługę ścieżek i odczyt plików realizuje
+biblioteka \texttt{pathlib} \cite{python-pathlib}. Sprawdzana jest dostępność
+plików i możliwość ich poprawnego odczytu. Nieczytelny lub uszkodzony obraz
+przerywa przetwarzanie zestawu.
+
+OpenCV dekoduje obrazy do tablic NumPy typu \texttt{uint8} z trzema kanałami
+w kolejności BGR \cite{opencv-imgcodecs}. Zachowywana jest oryginalna
+rozdzielczość obrazów.
+
+\subsection{Integracja z modułem łączenia obrazów}
+Adapter oddziela warstwę aplikacyjną od metody łączenia obrazów. Interfejs
+\texttt{stitch\_images} przyjmuje uporządkowaną listę tablic obrazów
+i zwraca parę zawierającą status operacji oraz panoramę. Kontrakt określa
+panoramę jako niepustą tablicę NumPy typu \texttt{uint8} z trzema kanałami BGR.
+
+Status powodzenia umożliwia walidację typu, wymiarów i liczby kanałów wyniku.
+Niepowodzenie łączenia lub niepoprawne dane wynikowe przerywają operację
+bez zapisu panoramy. Użytkownik otrzymuje komunikat opisujący przyczynę błędu.
+
+\subsection{Zapis i wizualizacja panoramy}
+Panorama jest zapisywana za pomocą OpenCV w formacie JPEG lub PNG,
+zgodnie z rozszerzeniem pliku wyjściowego. Brakujące katalogi są tworzone
+automatycznie. Aplikacja chroni obrazy wejściowe i istniejące pliki przed
+nadpisaniem. PNG zapewnia zapis bezstratny, a JPEG wykorzystuje domyślne
+parametry kodera OpenCV. Po zapisie wyświetlana jest ścieżka wyniku.
+
+Opcjonalny podgląd wykorzystuje Matplotlib i wymaga środowiska graficznego
+\cite{matplotlib-backends}. Przed wyświetleniem obraz jest konwertowany
+z BGR na RGB. Wizualizacja zachowuje proporcje panoramy i ukrywa osie.
+Błąd podglądu nie usuwa zapisanego pliku.
+
+\subsection{Obsługa błędów}\label{sec:errors}
+Przewidywane błędy operacji są przekazywane jako \texttt{ApplicationError}.
+Punkt wejścia wypisuje komunikat na standardowe wyjście błędów i zwraca kod 1,
+bez stosu wywołań. Błędy składni argumentów obsługuje \texttt{argparse},
+z kodem 2. Poprawne zakończenie zwraca 0. Nieoczekiwane wyjątki programistyczne
+nie są przechwytywane przez ten mechanizm.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Wybrane sytuacje błędne i reakcja aplikacji.}\label{tab:errors}
+\begin{tabularx}{\linewidth}{@{}XX@{}}
+\toprule
+Sytuacja & Reakcja \\
+\midrule
+Brak wymaganej opcji lub oba źródła wejścia & Komunikat parsera, kod 2. \\
+Zbyt mało plików, brak dostępu lub uszkodzony obraz & Przerwanie przed łączeniem, kod 1. \\
+Niepowodzenie łączenia, wyjątek OpenCV lub niepoprawne dane wynikowe & Przerwanie bez zapisu panoramy, kod 1. \\
+Zajęta ścieżka, błąd kodowania lub zapisu & Odmowa nadpisania lub zgłoszenie błędu zapisu, kod 1. \\
+Błąd opcjonalnej wizualizacji & Zachowanie zapisanego obrazu, komunikat błędu, kod 1. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier

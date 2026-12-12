@@ -1,39 +1,83 @@
 \section{Wyniki testów}\label{sec:results}
-\subsection{Wstępne wyniki implementacji}
-\placeholder{opisać wyłącznie funkcje i~testy faktycznie wykonane na bieżącym etapie.}
+\edef\appTestsParindent{\the\parindent}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{\appTestsParindent}
+\subsection{Testy warstwy aplikacyjnej}\label{sec:app-tests}
+Testy automatyczne sprawdzają wczytywanie danych, zapis wyników i przebieg
+wykonania aplikacji. Obejmują poprawne dane oraz typowe błędy użytkownika
+i operacji plikowych. Kontrolowane odpowiedzi modułu łączenia pozwalają
+niezależnie weryfikować warstwę aplikacyjną. Testy wykorzystują obrazy
+generowane w katalogach tymczasowych i nie wymagają interaktywnego podglądu.
+
+\begingroup
+\centering\small
+\captionsetup{hypcap=false}
+\captionof{table}{Zakres i wyniki testów aplikacji.}\label{tab:app-tests}
+\begin{tabularx}{\linewidth}{@{}p{42mm}Xr@{}}
+\toprule
+Kategoria & Reprezentatywne scenariusze & Zaliczone \\
+\midrule
+Wczytywanie i walidacja obrazów & Poprawne pliki, kolejność, brak pliku, uszkodzenie, format i liczba obrazów. & 6 \\
+Zapis wyników & Zapis PNG, tworzenie katalogów, ochrona plików i błędy zapisu. & 5 \\
+Integracja z algorytmem & Sukces, status niepowodzenia, niepoprawny wynik, wyjątek OpenCV i niedostępność interfejsu. & 6 \\
+Interfejs CLI i wykonanie aplikacji & Dwa tryby wejścia, argumenty, pomoc i kody zakończenia 0, 1, 2. & 7 \\
+Wizualizacja & Konwersja barw, brak środowiska graficznego i zachowanie pliku po błędzie podglądu. & 3 \\
+\bottomrule
+\end{tabularx}\par
+\endgroup
+\medskip
+
+Testy przeprowadzono w środowisku Python 3.13.3. Wszystkie 27 przypadków
+testowych zakończyło się powodzeniem.
+Wyniki potwierdzają obsługę sprawdzonych scenariuszy warstwy aplikacyjnej.
+\end{minipage}\par
+
+\subsection{Testy algorytmu łączenia obrazów}
+\begin{table}[htbp]
+\centering\small
+\caption{Wyniki testów algorytmu łączenia obrazów. Kreski oznaczają brak danych.}
+\label{tab:stitching-results}
+\begin{tabularx}{\linewidth}{@{}XrrXX@{}}
+\toprule
+Zestaw & Obrazy & Czas [s] & Status & Uwagi \\
+\midrule
+\textemdash & --- & --- & --- & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+\noindent\begin{minipage}{\linewidth}
 \subsection{Przykładowe panoramy}
-\placeholder{zastąpić pola na rysunku~\ref{fig:comparison} obrazami z~jednego oznaczonego zestawu.}
-\begin{figure}[htbp]
+\captionsetup{type=figure,hypcap=false}
   \centering
   \begin{subfigure}{0.48\linewidth}
-    \reportImage{figures/input-01.png}{30mm}{obraz wejściowy 1}
+    \reportImage{figures/input-01.png}{24mm}{obraz wejściowy 1}
     \caption{Obraz wejściowy 1}
   \end{subfigure}\hfill
   \begin{subfigure}{0.48\linewidth}
-    \reportImage{figures/input-02.png}{30mm}{obraz wejściowy 2}
+    \reportImage{figures/input-02.png}{24mm}{obraz wejściowy 2}
     \caption{Obraz wejściowy 2}
   \end{subfigure}
   \par\medskip
   \begin{subfigure}{\linewidth}
-    \reportImage{figures/panorama.png}{40mm}{wygenerowana panorama}
+    \reportImage{figures/panorama.png}{30mm}{wygenerowana panorama}
     \caption{Panorama wynikowa}
   \end{subfigure}
-  \caption{Układ porównania obrazów wejściowych i~panoramy. Pola oczekują na wyniki eksperymentu.}
+  \caption{Porównanie obrazów wejściowych i panoramy wynikowej.}
   \label{fig:comparison}
-\end{figure}
-\subsection{Wyniki pomiarów jakości}
-\placeholder{uzupełnić tabelę~\ref{tab:metrics} pomiarami zgodnymi z~metodyką z~sekcji~\ref{sec:evaluation}.}
+\end{minipage}\par
+\FloatBarrier
+\subsection{Wyniki obiektywnej oceny jakości}
 \begin{table}[htbp]
 \centering\small
-\caption{Szablon wyników pomiarów; kreska oznacza brak pomiaru.}
+\caption{Wyniki obiektywnej oceny jakości. Kreska oznacza brak pomiaru.}
 \label{tab:metrics}
-\begin{tabularx}{\linewidth}{@{}XrrrrX@{}}
+\begin{tabularx}{\linewidth}{@{}XXrX@{}}
 \toprule
-Zestaw & Obrazy & PSNR [dB] & SSIM & Czas [s] & Uwagi \\
+Zestaw & Referencja / obszar & PSNR [dB] & Uwagi \\
 \midrule
-{[Identyfikator]} & --- & --- & --- & --- & [Status próby] \\
+\textemdash & --- & --- & --- \\
 \bottomrule
 \end{tabularx}
 \end{table}
-\subsection{Analiza przypadków niepoprawnego łączenia obrazów}
-\placeholder{wskazać identyfikatory prób, widoczne artefakty, możliwe przyczyny i~dowody.}
+\FloatBarrier
