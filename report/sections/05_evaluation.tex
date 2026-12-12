@@ -1,6 +1,16 @@
 \section{Metodyka oceny jakości panoram}\label{sec:evaluation}
 \subsection{Obiektywna ocena jakości obrazu}
-\subsection{Przygotowanie obrazów referencyjnych}
+Obiektywna ocena obrazu panoramicznego jest stosunkowo trudna. Podstawowe kryteria takie jak PSNR albo MSE nie dadzą rady wychwycić zniekształceń powodowanych przez łączenie, takich jak przesunięcia bądź dopasowania. Dlatego zdecydowano się na zastosowanie bardziej skomplikowanej miary SSIM, która zostanie opisana w dlaszej części tego rozdziału.
+
 \subsection{PSNR}
+W tej części projektu nie zaimplementowano jeszcze liczenia PSNR ze względu na skomplikowanie obliczeń dla obrazu panoramicznego. Coprawda zastosowana miara SSIM jest jeszcze bardziej skomplikowana, lecz daje ona bardziej użyteczne dane przez co znalazł się we wstępnej implementacji.
 \subsection{Dodatkowe miary jakości}
-\subsection{Metodyka pomiarów}
+Wcześniej wspomnianą miarą idealną dla obrazów panoramicznych jest SSIM - Structural Similarity Index Measure, czyli wskaźnik podobieństwa strukturalnego. Miara ta mówi o dopasowaniu obrazów wzorcowych pod względem \textbf{luminancji, kontrastu i struktury}. Ostatni punkt jest bardzo ważny, ponieważ on odróżnia SSIM od innych miar - pozwala on na mierzenie błędów w obrazie w sposób zbliżony do ludzkiego oka zamiast mierzenia błędów bezwzględnych.
+\subsection{Metodyka pomiarów parametrów}
+W repozytorium znajduje się program \textit{evaluation.py}, który przyjmuje kolejno ścieżkę do panoramy oraz ścieżkę do \textbf{folderu z obrazami referencyjnymi}. Dla większych obrazów program ten w obecnym stanie może działać około 40 sekund.\\ Dzieje się tak, ponieważ program sam musi znaleźć, gdzie na obrazie znajdują się poszczególne obrazy oryginalne. Dopiero po ich znalezieniu musi obliczyć ich dopasowanie do reszty. Mamy nadzieję poprawić tą metodę poprzez wymianę informacji o położeniu poszczególnych obrazów pomiędzy programem łączącym a mierzącym. \\Po wykonaniu obliczeń parametrów program kończy się i zapisuje wyniki do pliku pod taką samą nazwą jak obraz wejściowy. W nim na chwilę obecną znajdują się:
+\begin{itemize}
+	\item SSIM
+	\item MSE
+	\item Liczba dopasowanych obrazów referencyjnych
+	\item Czas wykonywania pomiarów
+\end{itemize}

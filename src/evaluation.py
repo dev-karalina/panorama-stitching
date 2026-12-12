@@ -1,5 +1,6 @@
 import argparse
 
+import time
 import cv2
 import numpy as np
 from pathlib import Path
@@ -93,32 +94,37 @@ def stitch_score(tiles_dir, stitched_path, max_side=2000):
     }
 parser = argparse.ArgumentParser(description='Stitched picture evaluation, TO 26L')
 
-parser.add_argument("filename", help='Filepath (absolute path)')
+parser.add_argument("filepath", help='Filepath (absolute path)')
 parser.add_argument("tile",  help="Tiles path (absolute path)")
 
 args = parser.parse_args()
-
+print(args.filepath, args.tile)
 filename = args.filepath.split('/')[-1]
 image = cv2.imread(args.filepath)
 
 tilepath = args.tile
-filepath = args.filename
+filepath = args.filepath
 
+begin = time.time()
 result= stitch_score(tilepath,filepath)
+end = time.time()
+
+elapsed = end-begin
 ssim_calculated = result["ssim"]
 mse = result["mse"]
 used_tiles = result["tiles_used"]
 
-name_file = filename.split(".")[1]
+name_file = filename.split(".")[0]
 
 with open(f"results/{name_file}.txt", 'w') as file:
     file.writelines("------------------")
     file.writelines("Stitched picture evaluation")
     file.writelines("------------------")
     file.write("\n")
-    file.writelines("File name: " + filename + "\n")
-    file.writelines(f"SSIM = {ssim_calculated}")
-    file.writelines(f"MSE = {mse}")
-    file.writelines(f"Tiles used = {used_tiles}")
+    file.write("File name: " + filename + "\n")
+    file.write(f"SSIM = {ssim_calculated}"+" \n")
+    file.write(f"MSE = {mse}"+" \n")
+    file.write(f"Tiles used = {used_tiles}"+" \n")
+    file.write(f"Time elapsed = {elapsed} \n")
 
 
