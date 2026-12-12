@@ -1,0 +1,41 @@
+\documentclass[12pt,a4paper]{article}
+\input{preamble}
+
+% Metadata shared by the title page and contribution table.
+\newcommand{\reportUniversity}{Politechnika Warszawska}
+\newcommand{\reportFaculty}{Wydział Elektroniki i Technik Informacyjnych}
+\newcommand{\reportCourse}{Technika obrazowa}
+\newcommand{\reportTitle}{Temat 8: Łączenie obrazów w panoramę}
+\newcommand{\reportType}{Sprawozdanie projektowe}
+\newcommand{\reportStage}{Etap II -- Wstępne wyniki implementacji i testowania}
+\newcommand{\reportSemester}{26Z}
+\newcommand{\reportDate}{13 grudnia 2026 r.}
+\newcommand{\reportCity}{Warszawa}
+\newcommand{\reportSupervisor}{[Imię i nazwisko prowadzącego]}
+\newcommand{\authorOne}{[Imię i nazwisko 1]}
+\newcommand{\authorTwo}{[Imię i nazwisko 2]}
+\newcommand{\authorThree}{[Imię i nazwisko 3]}
+\newcommand{\authorFour}{[Imię i nazwisko 4]}
+\newcommand{\studentOne}{[Numer albumu 1]}
+\newcommand{\studentTwo}{[Numer albumu 2]}
+\newcommand{\studentThree}{[Numer albumu 3]}
+\newcommand{\studentFour}{[Numer albumu 4]}
+\hypersetup{pdftitle={\reportTitle},pdfsubject={\reportType}}
+\addbibresource{references.bib}
+
+\begin{document}
+\input{titlepage}
+\setcounter{page}{2}
+\tableofcontents
+\clearpage
+\input{sections/01_introduction}
+\input{sections/02_theoretical_background}
+\input{sections/03_implementation}
+\input{sections/04_dataset}
+\input{sections/05_evaluation}
+\input{sections/06_results}
+\input{sections/07_conclusions}
+\clearpage
+\input{sections/08_contributions}
+\printbibliography[heading=bibintoc,title={Bibliografia}]
+\end{document}
