@@ -77,6 +77,13 @@ The application expects `src.stitching.stitch_images(images)` to accept a list o
 
 Real end-to-end stitching remains unverified until this function is implemented.
 
+### Quality evaluation
+
+As mentioned before, we are using SSIM and MSE for quality evaluation. They are calculated with a standalone script that can calculate both of those parameters and write them to a file for later reference. You can run that program with a command as below
+```bash
+python -m src.evaluation PATH_TO_PANORAMA PATH_TO_TILESET
+```
+This will output a text file with all the calculated values and save it under the input image's name.
 ## Tests
 
 ```bash
@@ -89,13 +96,13 @@ Application tests generate small images in temporary directories and mock the st
 
 ```text
 panorama-stitching/
-├── data/                 # Local dataset storage (currently empty)
-├── results/              # Generated outputs; contains .gitkeep
-├── src/                  # Application modules; stitching/evaluation placeholders
-├── tests/                # Application tests; stitching/evaluation test placeholders
-├── .gitignore            # Files excluded from version control
-├── README.md             # Project documentation
-└── requirements.txt      # Python dependencies
+|── data/                 # Local dataset storage (currently empty)
+|── results/              # Generated outputs; contains .gitkeep
+|── src/                  # Application modules; stitching/evaluation placeholders
+|── tests/                # Application tests; stitching/evaluation test placeholders
+|── .gitignore            # Files excluded from version control
+|── README.md             # Project documentation
+|── requirements.txt      # Python dependencies
 ```
 
 Create `data/` locally after cloning; Git does not track empty directories. Dataset files and generated results are ignored, with exceptions for `data/README.md` and `results/.gitkeep`.
