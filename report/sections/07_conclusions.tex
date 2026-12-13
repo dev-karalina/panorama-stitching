@@ -1,1 +1,8 @@
 \section{Wnioski}\label{sec:conclusions}
+W ramach drugiego etapu zaimplementowano aplikację łączącą obrazy w panoramę. Obejmuje ona interfejs wiersza poleceń, walidację danych, integrację z modułem łączenia, zapis wyniku oraz obsługę błędów. Warstwa aplikacyjna została w całości pokryta testami automatycznymi, a wszystkie 27 przypadków zakończyło się powodzeniem.
+
+Do łączenia obrazów wybrano klasę cv2.Stitcher w trybie PANORAMA, uzupełnioną o przycinanie czarnych marginesów. Testy na zbiorze Adobe Panoramas Dataset potwierdziły, że metoda dobrze radzi sobie z większością zestawów, od par zdjęć po 56 obrazów w zestawie „rio”. Czas przetwarzania rósł wraz z liczbą obrazów, od 0,4 s dla dwóch zdjęć do 353 s dla zestawu „rio”.
+
+Wykryto też ograniczenia. Stitcher potrafi po cichu pominąć część klatek o niskiej pewności dopasowania, mimo zwrócenia statusu powodzenia (zestawy „yard”, „halfdome” i „diamondhead”). Dla zestawu „yard” 02-03 połączenie się nie powiodło. Pojawiały się również drobne artefakty, takie jak rozłączone kable na zdjęciu mostu, różnice oświetlenia czy ucięte krawędzie po przycięciu.
+
+W kolejnym etapie planowana jest potencjalna optymalizacja algorytmu i programu do pomiarów jakości oraz wykrywanie pominiętych klatek.
