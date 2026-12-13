@@ -111,3 +111,10 @@ Create `data/` locally after cloning; Git does not track empty directories. Data
 
 - December 13, 2026 – initial implementation and preliminary testing.
 - January 29, 2027 – final implementation, testing, evaluation and documentation.
+
+## More recent articles for reference
+
+While researching the topic of panorama stitching, we have stumbled upon two useful articles, that helped with understanding the basics of the subject and figuring out where to begin with this project. These articles were:
+
+- [Image Stitching in OpenCV](https://www.opencvhelp.org/tutorials/advanced/image-stitching/)
+- [CodeWalkthrough: Image Stitching with OpenCV](https://blog.thoughtsre.com/p/codewalkthrough-image-stitching-with)
