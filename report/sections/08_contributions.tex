@@ -8,7 +8,14 @@
 \toprule
 Imię i nazwisko & Zakres odpowiedzialności & Zrealizowane zadania \\
 \midrule
-\authorOne & Wybór i implementacja algorytmu łączenia obrazów w panoramę. & [Do uzupełnienia] \\
+\authorOne & Wybór i implementacja algorytmu łączenia obrazów w panoramę. &
+{\raggedright
+\textbullet{} Dobór pakietów (\texttt{opencv-contrib-python}, \texttt{numpy}) oraz analiza metod łączenia obrazów w OpenCV.\par
+\textbullet{} Implementacja modułu \texttt{src/stitching.py} wykorzystującego potok \texttt{cv2.Stitcher} oraz procedurę przycinania czarnych marginesów (\texttt{crop\_black\_borders}).\par
+\textbullet{} Przygotowanie i wykonanie 6 testów jednostkowych i integracyjnych w pliku \texttt{tests/test\_stitching.py}.\par
+\textbullet{} Rejestracja własnego zestawu obrazów testowych i wygenerowanie pierwszych przykładowych panoram.\par
+\textbullet{} Opracowanie opisu algorytmu łączenia obrazów i jego ograniczeń w sprawozdaniu.\par}
+\tabularnewline
 \addlinespace
 \authorTwo &
 {\raggedright
