@@ -232,6 +232,7 @@ credentials.*
 *.key
 
 # LaTeX (report sources and PDF assets remain tracked)
+/report/README.md
 /report/build/
 /report/out/
 /report/_minted*/
