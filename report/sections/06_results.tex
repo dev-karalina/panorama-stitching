@@ -41,7 +41,14 @@ Wyniki potwierdzają obsługę sprawdzonych scenariuszy warstwy aplikacyjnej.
 \toprule
 Zestaw & Obrazy & Czas [s] & Status & Uwagi \\
 \midrule
-\textemdash & --- & --- & --- & --- \\
+\texttt{rio} & 00-55 & 353 & Wykonano & Łączenie takiej liczby zdjęć raczej nie ma realnych zastosowań, ale jest możliwe. \\
+\texttt{goldengate} & 00-01 & 0.4 & Wykonano & Brak widocznych rozmyć czy ostrych krawędzi. \\
+\texttt{goldengate} & 00-05 & 1.2 & Wykonano & W jednym miejscu w górnej części mostu rozłączyły się kable.\\
+\texttt{office} & 00-03 & 1.4 & Wykonano & Lekko ucięte końce z obrazów brzegowych, widoczne zaokrąglenie perspektywy.\\
+\texttt{yard} & 00-08 & 1.8 & Wykonano & Brak pierwszych 3 zdjęć.\\
+\texttt{yard} & 02-03 & --- & Niepowodzenie & Komunikat o niewystarczającej liczbie pasujących zdjęć.\\
+\texttt{halfdome} & 00-13 & 4.7 & Wykonano & Brak danych zawartych w plikach 06-08, ale widoczne chmury i niebo z dalszych plików.\\
+\texttt{diamondhead} & 00-22 & 11.4 & Wykonano & Wyraźna różnica światła pomiędzy różnymi fragmentami, brak wpływu zdjęć 00-04 oraz 21-22 na panoramę.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -232,6 +239,104 @@ Zestaw & Obrazy & Czas [s] & Status & Uwagi \\
   \label{fig:yard2-comparison}
 \end{minipage}
 \par
+\FloatBarrier
+
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
+  \captionsetup{type=figure,hypcap=false}
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \reportImage{figures/panorama/p5.png}{48mm}{wygenerowana panorama}
+  \end{subfigure}
+  \caption{Panorama zestawu ,,halfdome''}
+  \label{fig:halfdome-comparison}
+\end{minipage}\par
+\FloatBarrier
+
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
+  \captionsetup{type=figure,hypcap=false}
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \reportImage{figures/panorama/p6.png}{48mm}{wygenerowana panorama}
+  \end{subfigure}
+  \caption{Panorama zestawu ,,diamondhead''}
+  \label{fig:diamondhead-comparison}
+\end{minipage}\par
+\FloatBarrier
+
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
+  \captionsetup{type=figure,hypcap=false}
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \reportImage{figures/panorama/p7.png}{48mm}{wygenerowana panorama}
+  \end{subfigure}
+  \caption{Panorama zestawu ,,rio''}
+  \label{fig:rio-comparison}
+\end{minipage}\par
+\FloatBarrier
+
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
+  \captionsetup{type=figure,hypcap=false}
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \reportImage{figures/panorama/p8.png}{48mm}{wygenerowana panorama}
+  \end{subfigure}
+  \caption{Panorama zestawu ,,shanghai''}
+  \label{fig:shanghai-comparison}
+\end{minipage}\par
+\FloatBarrier
+
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
+  \captionsetup{type=figure,hypcap=false}
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \reportImage{figures/panorama/p9.png}{48mm}{wygenerowana panorama}
+  \end{subfigure}
+  \caption{Panorama zestawu ,,hotel''}
+  \label{fig:hotel-comparison}
+\end{minipage}\par
+\FloatBarrier
+
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
+  \captionsetup{type=figure,hypcap=false}
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \reportImage{figures/panorama/p10.png}{48mm}{wygenerowana panorama}
+  \end{subfigure}
+  \caption{Panorama zestawu ,,fishbowl''}
+  \label{fig:fishbowl-comparison}
+\end{minipage}\par
+\FloatBarrier
+
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
+  \captionsetup{type=figure,hypcap=false}
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \reportImage{figures/panorama/p11.png}{48mm}{wygenerowana panorama}
+  \end{subfigure}
+  \caption{Panorama zestawu ,,carmel''}
+  \label{fig:carmel-comparison}
+\end{minipage}\par
 \FloatBarrier
 
 \subsection{Wyniki obiektywnej oceny jakości}
