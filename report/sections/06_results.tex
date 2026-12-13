@@ -338,18 +338,24 @@ Zestaw & Obrazy & Czas [s] & Status & Uwagi \\
   \label{fig:carmel-comparison}
 \end{minipage}\par
 \FloatBarrier
-
+\newpage
 \subsection{Wyniki obiektywnej oceny jakości}
 \begin{table}[htbp]
 \centering\small
 \caption{Wyniki obiektywnej oceny jakości. Kreska oznacza brak pomiaru.}
 \label{tab:metrics}
-\begin{tabularx}{\linewidth}{@{}XXrX@{}}
+\begin{tabularx}{\linewidth}{@{}XXrrX@{}}
 \toprule
-Zestaw & Referencja / obszar & PSNR [dB] & Uwagi \\
+Panorama & Referencja / obszar & SSIM & MSE & Uwagi \\
 \midrule
-\textemdash & --- & --- & --- \\
+Goldengate & Goldengate 00-05 & 0.783 & 197.725 & --- \\
+Rio& Rio 00-55  & 0.571  & 5230.048  & Widoczne przerwania i błędnie złożone obszary  \\
+Office & Office 00-04  & 0.535  & 1502.768  & Podejrzewany błąd oprogramowania testującego  \\
+Halfdome & Halfdome 00-13  & 0.646  &  1889.728 &   \\
+Diamondhead &  Diamondhead 00-22 & 0.696  & 1746.447  & Ewaluator nie znalazł obrazu 04 w panoramie  \\
+Yard & Yard 00-08  & 0.312  & 4600.677  &  --- \\
 \bottomrule
 \end{tabularx}
 \end{table}
+Jak widać, algorytm ewaluujący jest z dużym prawopodobieństwem mało dokładny. Dowodem na to jest porównanie wyników panoramy Yard z Rio. Rio dostało większy SSIM chociaż jest o wiele bardziej zniekształcone niż Yard, który na pierwszy rzut oka wygląda idealnie. Może być to też wina samej wielkości obrazu - Rio jest o wiele większy, przez co więcej obrazów połączyło się poprawnie. Widoczne duże błędy mogą wpływać w mniejszym stopniu na ogólną ocenę całego obrazu niż mało widoczne błędy w przypadku Yard.
 \FloatBarrier
